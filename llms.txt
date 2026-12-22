@@ -1,0 +1,68 @@
+# zASR-FireRedASR2
+
+Single-backend speech-to-text project: FireRedASR2-AED through the vendored fireredasr2s Python code and PyTorch, packaged as a LingoFuse service (App ASR, endpoint ipc:asr) with a Pascal client and CLI demo, a responsive WebUI and mobile web demo, and an audio-file batch transcription demo.
+
+## Identity
+
+- Project name: zASR-FireRedASR2
+- Series rule: zASR is speech-to-text; zTTS is text-to-speech
+- Model id: fireredasr2-aed
+- Model: FireRedASR2-AED (Alibaba FireRed team)
+- Runtime: vendored fireredasr2s AED code on PyTorch 2.10 and Transformers 5.1
+- License: original code Apache-2.0; model and runtime Apache-2.0; LingoFuse MIT
+
+## Capabilities
+
+- FireRedASR2-AED recognition for Mandarin, 20+ Chinese dialects and accents, English, and Chinese-English code-switching
+- AED recognition module only; FireRedVAD, FireRedLID, and FireRedPunc are not included
+- Plain recognition text without punctuation restoration; English output is lower-case in the validated runs
+- Compatibility language labels auto, zh, en; returned language is a script hint derived from the text, and language_probability is 0.0
+- CPU inference verified with float32 (RTF 1.0095); CUDA inference verified on an NVIDIA GPU with float32 (RTF 0.4018 English, 0.3563 Chinese)
+- Offline transcription after model weights are installed
+- Pascal client units in clients/pascal; FPC 3.2.2 build verified 10/10 PASS on CPU and CUDA
+- Responsive WebUI on port 8092 through LingoFuse HTTP Bridge on 127.0.0.1:8082
+- File-batch transcription with JSON and Markdown reports (2/2 English and Chinese samples on CUDA)
+
+## Model source
+
+- Default ModelScope mirror: https://www.modelscope.cn/models/PassByYou888/FireRedASR2-AED
+- Alternate Hugging Face source: https://huggingface.co/FireRedTeam/FireRedASR2-AED
+- Upstream project: https://github.com/FireRedTeam/FireRedASR2S
+- Required runtime files: cmvn.ark, dict.txt, model.pth.tar, train_bpe1000.model
+- Total required bytes: 4731890696
+
+## Quick commands
+
+```powershell
+$env:ASR_LAB_ROOT = "<path-to-data-root>"
+python scripts\download_models.py --check
+python -X utf8 asr_lf_service.py --selftest --audio samples\en.mp3 --language en
+.\demos\pascal\Binary\_1700_ZASR_FireRedASR2_CLI.exe --auto
+powershell -ExecutionPolicy Bypass -File demos\web\_1701_ZASR_FireRedASR2_WebUI\start_web_demo.ps1
+python -X utf8 demos\file_batch\_1702_ZASR_FireRedASR2_FileReader\transcribe_files.py --input samples --out-dir out_batch
+```
+
+## Verified results
+
+- Model check: 4/4 required files, total 4731890696 bytes
+- One-shot self-test CPU: ok true; elapsed 7.249 s, RTF 1.0095, device cpu, compute type float32, confidence 0.996
+- One-shot self-test CUDA English: ok true; elapsed 2.885 s, RTF 0.4018, device cuda, compute type float32, confidence 0.996
+- One-shot self-test CUDA Chinese: ok true; elapsed 2.003 s, RTF 0.3563, device cuda, compute type float32, confidence 0.997
+- Pascal CLI CUDA: 10/10 PASS; en.mp3 (7.18 s) transcribed in 2.943 s, RTF 0.410, device cuda
+- Pascal CLI CPU: 10/10 PASS; en.mp3 (7.18 s) transcribed in 7.342 s, RTF 1.023, device cpu
+- File batch CUDA: 2/2 succeeded; 12.80 s audio, 3.17 s inference, RTF 0.314 en and 0.162 zh
+- WebUI CUDA: en.mp3 2.80 s (RTF 0.390) desktop screenshot run; zh.mp3 1.23 s (RTF 0.218) mobile screenshot run
+
+## Main files
+
+- asr_lf_service.py: LingoFuse ASR service
+- src/zasr/workers/fireredasr2.py: FireRedASR2-AED worker adapter
+- config/service.json: single-model configuration and 3 compatibility labels (auto, zh, en)
+- scripts/download_models.py: model downloader and verifier
+- vendor/fireredasr2s/: vendored upstream FireRedASR2S package
+- clients/pascal/: Pascal client units including ASR.ShellRunner.pas
+- demos/pascal/_1700_ZASR_FireRedASR2_CLI/: Pascal CLI demo
+- demos/web/_1701_ZASR_FireRedASR2_WebUI/: WebUI and mobile demo
+- demos/file_batch/_1702_ZASR_FireRedASR2_FileReader/: batch transcription demo
+- docs/: API, models, dependencies, demos, build and run
+- README.md: full English guide with real screenshots at the bottom
