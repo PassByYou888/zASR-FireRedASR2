@@ -1,0 +1,26 @@
+# zASR-FireRedASR2 model worker environment (the envs/fireredasr2-asr interpreter).
+# Verified with Python 3.12.10, torch 2.10 and the vendored fireredasr2s AED
+# inference code on CPU and CUDA (float32).
+#
+# CPU inference works with a CPU-only PyTorch wheel. GPU (CUDA) inference
+# needs the CUDA build of PyTorch/torchaudio; the validated runtime used
+# torch 2.10.0+cu126 on an NVIDIA GPU. Install the wheel that matches your
+# CUDA driver from https://download.pytorch.org/whl/ first, then run:
+#   pip install -r requirements/model.txt
+torch>=2.1
+torchaudio>=2.1
+numpy>=1.26
+scipy>=1.10.0
+soundfile>=0.12.1
+sentencepiece>=0.1.99
+cn2an>=0.5.23
+kaldiio>=2.18.0
+kaldi-native-fbank>=1.15
+transformers>=4.51.3
+# peft>=0.13.2 is only needed by the upstream LLM module (fireredasr_llm.py), not by the AED path.
+textgrid>=1.6
+
+# FireRedASR2-AED upstream inference code is vendored under
+# vendor/fireredasr2s; it is imported directly by src/zasr/workers/fireredasr2.py.
+# Audio decoding uses soundfile (or torchaudio as fallback) and scipy.
+# Model downloading is handled separately by scripts/download_models.py.

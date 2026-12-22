@@ -1,0 +1,50 @@
+{
+  "app": "ASR",
+  "endpoint": "ipc:asr",
+  "out_dir": "${ASR_LAB_ROOT}/out",
+  "log_dir": "logs",
+  "default_model": "fireredasr2-aed",
+  "max_audio_bytes": 268435456,
+  "worker_start_timeout_s": 600,
+  "worker_call_timeout_s": 600,
+  "models": {
+    "fireredasr2-aed": {
+      "title": "FireRedASR2-AED Chinese, dialect and English speech recognition (Recognition module only) - zASR-FireRedASR2 standalone edition",
+      "upstream": "https://github.com/FireRedTeam/FireRedASR2S",
+      "runtime": "fireredasr2s / PyTorch AED",
+      "license": "Apache-2.0",
+      "adapter": "fireredasr2",
+      "aliases": [
+        "fireredasr2",
+        "firered-asr2",
+        "fireredasr2-aed",
+        "firered-asr2-aed",
+        "firered",
+        "fireredasr2s"
+      ],
+      "enabled": true,
+      "python": "${ASR_LAB_ROOT}/envs/fireredasr2-asr/Scripts/python.exe",
+      "model_dir": "${ASR_LAB_ROOT}/models/FireRedASR2-AED",
+      "required_files": [
+        "cmvn.ark",
+        "dict.txt",
+        "model.pth.tar",
+        "train_bpe1000.model"
+      ],
+      "device": "auto",
+      "dtype": "auto",
+      "beam_size": 3,
+      "nbest": 1,
+      "decode_max_len": 0,
+      "softmax_smoothing": 1.25,
+      "aed_length_penalty": 0.6,
+      "eos_penalty": 1.0,
+      "languages": [
+        "auto",
+        "zh",
+        "en"
+      ],
+      "notes": "Offline weights from ModelScope PassByYou888/FireRedASR2-AED. Single recognition module (AED) only; FireRedVAD, FireRedLID and FireRedPunc are not included. CPU and CUDA default to float32; float16 is optional via ASR_DTYPE=float16. The model has no runtime language prompt; language=auto|zh|en is validated for API compatibility and reported as a script hint. The upstream AED output is lower-case and is not punctuated; use_itn is accepted for API compatibility."
+    }
+  }
+}
