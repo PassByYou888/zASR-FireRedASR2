@@ -1,0 +1,53 @@
+{
+  "demo": "_1702_ZASR_FireRedASR2_FileReader",
+  "generated_at": "2026-12-23 04:27:00",
+  "input": "out\\batch_input",
+  "model": "fireredasr2-aed",
+  "language": "auto",
+  "use_itn": true,
+  "bridge": "http://127.0.0.1:8082/ASR/asr.transcribe",
+  "total": 2,
+  "ok_count": 2,
+  "fail_count": 0,
+  "total_audio_s": 12.802,
+  "total_elapsed_s": 3.166,
+  "wall_s": 3.47,
+  "items": [
+    {
+      "index": 1,
+      "file": "01_en.mp3",
+      "path": "out/batch_input/01_en.mp3",
+      "ok": true,
+      "text": "the tribal chieftain called for the boy and presented him with fifty pieces of gold",
+      "raw_text": "the tribal chieftain called for the boy and presented him with fifty pieces of gold",
+      "language": "en",
+      "language_probability": 0.0,
+      "compute_type": "float32",
+      "device": "cuda",
+      "model": "fireredasr2-aed",
+      "duration_s": 7.18,
+      "elapsed_s": 2.255,
+      "rtf": 0.314,
+      "wall_ms": 2457.4,
+      "audio_bytes": 57441
+    },
+    {
+      "index": 2,
+      "file": "02_zh.mp3",
+      "path": "out/batch_input/02_zh.mp3",
+      "ok": true,
+      "text": "开放时间早上九点至下午五点",
+      "raw_text": "开放时间早上九点至下午五点",
+      "language": "zh",
+      "language_probability": 0.0,
+      "compute_type": "float32",
+      "device": "cuda",
+      "model": "fireredasr2-aed",
+      "duration_s": 5.622,
+      "elapsed_s": 0.911,
+      "rtf": 0.162,
+      "wall_ms": 1007.6,
+      "audio_bytes": 44973
+    }
+  ]
+}

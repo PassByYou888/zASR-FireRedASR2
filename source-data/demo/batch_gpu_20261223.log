@@ -1,0 +1,14 @@
+zASR-FireRedASR2 Batch File Transcription
+Input : <repo>\out\batch_input
+Model : fireredasr2-aed | Language: auto | ITN: on
+Bridge: http://127.0.0.1:8082/ASR/asr.transcribe
+Files : 2
+------------------------------------------------------------------------------
+[1/2] OK   01_en.mp3            7.18s audio    2.25s infer  RTF 0.314  [en/cuda/float32]
+       the tribal chieftain called for the boy and presented him with fifty pieces of gold
+[2/2] OK   02_zh.mp3            5.62s audio    0.91s infer  RTF 0.162  [zh/cuda/float32]
+       开放时间早上九点至下午五点
+------------------------------------------------------------------------------
+Summary: 2/2 succeeded | audio 12.80s | inference 3.17s | wall 3.47s
+JSON report: <repo>\out\batch_demo\batch_report.json
+MD report  : <repo>\out\batch_demo\batch_report.md

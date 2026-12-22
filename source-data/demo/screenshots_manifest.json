@@ -1,0 +1,51 @@
+{
+  "schema": "zASR-FireRedASR2-screenshots-v1",
+  "generated_on": "2026-12-23",
+  "source": "Real local runs of the zASR-FireRedASR2 service and demos on an NVIDIA CUDA GPU (float32)",
+  "screenshots": [
+    {
+      "file": "demos/screenshots/1700_pascal_cli.jpg",
+      "demo": "_1700_ZASR_FireRedASR2_CLI",
+      "kind": "cli",
+      "format": "JPEG",
+      "width": 1460,
+      "height": 525,
+      "bytes": 141153,
+      "sha256": "692a23eeb3ef1da3b9aabdac77db044eb9a4bacc74baf649deafe155aabe39c9",
+      "description": "Pascal CLI self-test 10/10 PASS terminal output (CUDA float32)"
+    },
+    {
+      "file": "demos/screenshots/1701_webui_desktop.jpg",
+      "demo": "_1701_ZASR_FireRedASR2_WebUI",
+      "kind": "webui_desktop",
+      "format": "JPEG",
+      "width": 1280,
+      "height": 900,
+      "bytes": 167814,
+      "sha256": "9862b210eef42837c5a57f296d29176479a0beaead3c1759d5385b5b00f9fa09",
+      "description": "Responsive WebUI desktop transcription result for the English sample (CUDA float32)"
+    },
+    {
+      "file": "demos/screenshots/1701_webui_mobile.jpg",
+      "demo": "_1701_ZASR_FireRedASR2_WebUI",
+      "kind": "webui_mobile",
+      "format": "JPEG",
+      "width": 520,
+      "height": 1491,
+      "bytes": 144950,
+      "sha256": "f8b906cf0d031a7bb7e8ca10faf1501dbf8c0a655bbdca614ec06e3c9fcfab8c",
+      "description": "Responsive WebUI mobile layout transcription result for the Chinese sample (CUDA float32)"
+    },
+    {
+      "file": "demos/screenshots/1702_file_batch.jpg",
+      "demo": "_1702_ZASR_FireRedASR2_FileReader",
+      "kind": "file_batch",
+      "format": "JPEG",
+      "width": 1380,
+      "height": 420,
+      "bytes": 89529,
+      "sha256": "05eb34ccd04f9e78abcc9e44f6b4edcaa7a8dd0de9cf80e42ae8ec4f4910c00d",
+      "description": "File batch transcription run with 2/2 English and Chinese audio files completed (CUDA float32)"
+    }
+  ]
+}

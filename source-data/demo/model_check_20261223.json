@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "target": "<data-root>/models/FireRedASR2-AED",
+  "total_bytes": 4731890696,
+  "files": [
+    {
+      "file": "cmvn.ark",
+      "bytes": 1311,
+      "ok": true
+    },
+    {
+      "file": "dict.txt",
+      "bytes": 79172,
+      "ok": true
+    },
+    {
+      "file": "model.pth.tar",
+      "bytes": 4731558506,
+      "ok": true
+    },
+    {
+      "file": "train_bpe1000.model",
+      "bytes": 251707,
+      "ok": true
+    }
+  ],
+  "missing": [],
+  "undersized": []
+}
