@@ -1,49 +1,53 @@
 # zASR-FireRedASR2
 
-**Standalone single-backend speech-to-text (ASR) project: FireRedASR2-AED through the vendored `fireredasr2s` Python package and PyTorch, wrapped as a LingoFuse service with a Pascal client and CLI demo, a responsive WebUI and mobile web demo, and an audio-file batch transcription demo.**
+> **Z 系开源项目导航**：本项目属于 Z 系开源生态。项目入口 [zpascal.net](https://zpascal.net/) · 能力与下载总览 [zpascal.net](https://zpascal.net/) · 桌面工作台 [Z-Studio](https://zpascal.net/zstudio.html) · 开源主页 [GitHub @PassByYou888](https://github.com/PassByYou888) · 问题反馈 [Issues](https://github.com/PassByYou888/zASR-FireRedASR2/issues)
 
-zASR-FireRedASR2 is the FireRedASR2 entry in the zASR series. Each ASR backend is published as its own independent repository, and each repository loads one model backend offline from local weights. The naming rule is strict: `zTTS-<backend>` is used only for text-to-speech and `zASR-<backend>` is used only for speech-to-text.
+> 中文版：[README.md](README.md) | English version: [README_en.md](README_en.md)
 
-This repository contains only the `fireredasr2-aed` backend: FireRedASR2-AED, executed locally through the vendored `fireredasr2s` AED code and PyTorch. Only the **AED recognition module** is included. The full upstream FireRedASR2S system also ships FireRedVAD (voice activity detection), FireRedLID (language identification), and FireRedPunc (punctuation restoration); those three modules are not bundled, downloaded, or used by this release. Model weights are not committed to Git; they are downloaded separately from the ModelScope mirror `PassByYou888/FireRedASR2-AED`, with the upstream Hugging Face repository `FireRedTeam/FireRedASR2-AED` as the alternate source.
+**单后端独立语音识别（ASR）项目：通过随仓的 `fireredasr2s` Python 包与 PyTorch 运行 FireRedASR2-AED，封装为 LingoFuse 服务，带 Pascal 客户端与 CLI 演示、自适应 WebUI 与移动端网页演示、以及音频文件批量转写演示。**
 
-## Highlights
+zASR-FireRedASR2 是 zASR 系列中的 FireRedASR2 条目。每个 ASR 后端都作为独立仓库发布，并从本地权重离线加载单一模型后端。命名规则严格：`zTTS-<backend>` 只用于语音合成，`zASR-<backend>` 只用于语音识别。
 
-- **Single-model Python service:** `asr_lf_service.py` exposes LingoFuse App `ASR` on endpoint `ipc:asr` and registers one model, `fireredasr2-aed`. The adapter lives in `src/zasr/workers/fireredasr2.py`.
-- **Chinese, dialect, English, and code-switching recognition:** the FireRedASR2-AED model targets Mandarin, 20+ Chinese dialects and accents, English, and Chinese-English code-switching. The API accepts `auto`, `zh`, and `en` as compatibility labels; the AED model has no runtime language-prompt switch, so the returned `language` value is a script hint derived from the recognized text, not a dedicated language-ID model.
-- **CPU and CUDA support:** runs on CPU or on an NVIDIA CUDA GPU with PyTorch. The validated dtype is `float32` on both CPU and CUDA. Set `ASR_DEVICE=cpu|cuda`; `ASR_DTYPE=float16` enables half precision on supported GPUs. `bfloat16` is rejected by this backend. Both CPU and CUDA paths were executed end to end in this release.
-- **Standalone model downloader:** `scripts/download_models.py` verifies the four required runtime model files and downloads them from ModelScope first, with Hugging Face as an alternate source. ModelScope uses the official SDK when available and a standard-library HTTPS fallback otherwise.
-- **Vendored inference runtime:** the `fireredasr2s` AED inference code is stored under `vendor/fireredasr2s/` (Apache-2.0), so the worker does not depend on a separately installed `fireredasr2s` package.
-- **Pascal client and CLI demo (1700):** `clients/pascal/` contains the shared ASR client units; `demos/pascal/_1700_ZASR_FireRedASR2_CLI/zasr_demo_cli.lpr` is a one-backend 10-check self-test that builds with FPC 3.2.2 and is written to stay Delphi-compatible.
-- **Responsive WebUI and mobile web demo (1701):** upload an audio clip or use a built-in sample from a desktop or mobile browser. Requests go through the LingoFuse HTTP Bridge (`POST /ASR/asr.transcribe`), then to the resident `ipc:asr` service.
-- **Audio-file batch demo (1702):** transcribe one file or a folder of audio files and write `batch_report.json` and `batch_report.md`.
-- **Beginner-friendly defaults:** the service finds a working control Python automatically when `ASR_SERVICE_PYTHON` is not set, checks every required model file before reporting ready, and exposes clear error codes for unsupported languages, missing audio, and unknown models.
+本仓库只包含 `fireredasr2-aed` 后端：FireRedASR2-AED，通过随仓的 `fireredasr2s` AED 代码与 PyTorch 在本地执行。只包含 **AED 识别模块**。完整的上游 FireRedASR2S 系统还带 FireRedVAD（语音活动检测）、FireRedLID（语种识别）与 FireRedPunc（标点恢复）；这三个模块在本版本中不打包、不下载、不使用。模型权重不提交到 Git，而是从 ModelScope 镜像 `PassByYou888/FireRedASR2-AED` 单独下载，备用源为上游 Hugging Face 仓库 `FireRedTeam/FireRedASR2-AED`。
 
-## Verified results in this release
+## 亮点
 
-- **Model verification:** `scripts/download_models.py --check` reports `ok: true`, all 4 required files present, total 4,731,890,696 bytes.
-- **One-shot service self-test on CPU:** `ok: true`; the 7.18-second English sample was transcribed in 7.249 seconds (RTF 1.0095, device `cpu`, compute type `float32`, confidence 0.996). Evidence: `source-data/demo/selftest_cpu_20261223.json`.
-- **One-shot service self-test on CUDA GPU:** `ok: true`; the same English sample was transcribed in 2.885 seconds (RTF 0.4018, device `cuda`, compute type `float32`, confidence 0.996). The 5.622-second Chinese sample was transcribed in 2.003 seconds (RTF 0.3563, confidence 0.997, device `cuda`). Evidence: `source-data/demo/selftest_gpu_20261223.json` and `selftest_gpu_zh_20261223.json`.
-- **Pascal CLI on Windows x64 with CUDA GPU:** `RESULT: 10/10 PASS`, exit code 0. The English sample was transcribed in 2.943 seconds (RTF 0.410, device `cuda`). Evidence: `source-data/demo/_1700_ZASR_FireRedASR2_CLI_result_gpu.json` and `_1700_ZASR_FireRedASR2_CLI_run_gpu.log`.
-- **Pascal CLI on Windows x64 CPU:** `RESULT: 10/10 PASS`, exit code 0. The English sample was transcribed in 7.342 seconds (RTF 1.023, device `cpu`). Evidence: `source-data/demo/_1700_ZASR_FireRedASR2_CLI_result_cpu.json` and `_1700_ZASR_FireRedASR2_CLI_run_cpu.log`.
-- **WebUI through the HTTP Bridge on CUDA GPU:** the built-in English sample transcribed in 2.80 seconds (RTF 0.390) in the desktop screenshot run; the Chinese sample transcribed in 1.23 seconds (RTF 0.218) in the mobile screenshot run, both on CUDA `float32`. Screenshots are at the end of this README.
-- **File-batch demo on CUDA GPU:** 2 of 2 MP3 files succeeded (English and Chinese); 12.80 seconds of audio took 3.17 seconds of inference (RTF 0.314 for English, 0.162 for Chinese, wall 3.47 seconds). Evidence: `source-data/demo/batch_gpu_20261223.json`, `.md`, and `.log`.
+- **单模型 Python 服务**：`asr_lf_service.py` 在端点 `ipc:asr` 上暴露 LingoFuse App `ASR`，只注册一个模型 `fireredasr2-aed`。适配器位于 `src/zasr/workers/fireredasr2.py`。
+- **中文、方言、英文与中英混说识别**：FireRedASR2-AED 模型面向普通话、20 多种中文方言与口音、英文以及中英混说。API 接受 `auto`、`zh`、`en` 作为兼容标签；AED 模型没有运行时语言提示开关，因此返回的 `language` 值是根据识别文本推导的文字体系提示，而不是专门的语种识别模型输出。
+- **CPU 与 CUDA 支持**：可在 CPU 或 NVIDIA CUDA GPU 上用 PyTorch 运行。验证过的 dtype 在 CPU 与 CUDA 上均为 `float32`。设 `ASR_DEVICE=cpu|cuda`；`ASR_DTYPE=float16` 可在支持的 GPU 上启用半精度。本后端拒绝 `bfloat16`。CPU 与 CUDA 两条路径均在本版本中端到端跑通。
+- **独立模型下载器**：`scripts/download_models.py` 校验 4 个必需运行时模型文件，优先从 ModelScope 下载，Hugging Face 为备用源。ModelScope 有官方 SDK 时用 SDK，否则回退标准库 HTTPS。
+- **随仓推理运行时**：`fireredasr2s` AED 推理代码存放在 `vendor/fireredasr2s/`（Apache-2.0），因此 worker 不依赖单独安装的 `fireredasr2s` 包。
+- **Pascal 客户端与 CLI 演示（1700）**：`clients/pascal/` 包含共享 ASR 客户端单元；`demos/pascal/_1700_ZASR_FireRedASR2_CLI/zasr_demo_cli.lpr` 是单后端 10 项检查自检，可用 FPC 3.2.2 构建并保持 Delphi 兼容写法。
+- **自适应 WebUI 与移动端网页演示（1701）**：在桌面或手机浏览器上传音频片段或使用内置样例。请求经 LingoFuse HTTP Bridge（`POST /ASR/asr.transcribe`）转到常驻的 `ipc:asr` 服务。
+- **音频文件批量演示（1702）**：转写单个文件或文件夹，写出 `batch_report.json` 与 `batch_report.md`。
+- **对新手友好的默认行为**：未设 `ASR_SERVICE_PYTHON` 时服务自动寻找可用的控制 Python；报告就绪前检查每个必需模型文件；对不支持的语言、缺失音频与未知模型给出清晰的错误码。
 
-## CPU and GPU
+## 本版本已验证的结果
 
-- **CPU:** works out of the box with the packages in `requirements/model.txt`. The compute type is `float32`. On the validation CPU, the 7.18-second English sample took about 7.25 seconds after the model was loaded (RTF about 1.01); the first call in a new process also pays the model load time of roughly 30 to 35 seconds. CPU RAM needs to hold the 4.73 GB model plus PyTorch working memory; 8 GB or more free RAM is recommended.
-- **GPU:** install a CUDA-enabled PyTorch build (this release used `torch 2.10.0+cu126`) and make sure `torch.cuda.is_available()` is `True` in the worker environment. Leave `device` at `auto`, or force `ASR_DEVICE=cuda`. On the validation CUDA GPU the worker loaded the model with `float32` and reached RTF 0.16 to 0.41 across the tested samples. Set `ASR_DTYPE=float16` to try half precision. `bfloat16` is not supported by the upstream AED configuration and is rejected with a clear error. CUDA VRAM needs to hold the model plus inference activations; 8 GB or more free VRAM is recommended.
-- **How to choose:** leave `device` at `auto`. It uses CUDA when `torch.cuda.is_available()` reports a CUDA device and otherwise uses CPU. If `ASR_DEVICE=cuda` is forced on a machine without CUDA, the worker stops with a clear error instead of silently falling back.
-- **Important FireRedASR2-AED output traits:** this release returns plain recognition text with no punctuation restoration, because FireRedPunc is not included. English output from the upstream AED model is lower-case in the validated runs. The response keeps the common zASR schema: `confidence` carries the upstream AED confidence score, `language_probability` is `0.0` (no calibrated LID probability is produced), and `segments` contains one span covering the whole audio duration. The WebUI displays `n/a` for language confidence.
+- **模型校验**：`scripts/download_models.py --check` 报告 `ok: true`，4 个必需文件齐全，总计 4,731,890,696 字节。
+- **CPU 单次服务自检**：`ok: true`；7.18 秒英文样例用 7.249 秒转写完成（RTF 1.0095，设备 `cpu`，计算类型 `float32`，置信度 0.996）。证据：`source-data/demo/selftest_cpu_20261223.json`。
+- **CUDA GPU 单次服务自检**：`ok: true`；同一英文样例用 2.885 秒转写完成（RTF 0.4018，设备 `cuda`，计算类型 `float32`，置信度 0.996）。5.622 秒中文样例用 2.003 秒完成（RTF 0.3563，置信度 0.997，设备 `cuda`）。证据：`source-data/demo/selftest_gpu_20261223.json` 与 `selftest_gpu_zh_20261223.json`。
+- **Windows x64 + CUDA GPU 上的 Pascal CLI**：`RESULT: 10/10 PASS`，退出码 0。英文样例用 2.943 秒转写完成（RTF 0.410，设备 `cuda`）。证据：`source-data/demo/_1700_ZASR_FireRedASR2_CLI_result_gpu.json` 与 `_1700_ZASR_FireRedASR2_CLI_run_gpu.log`。
+- **Windows x64 CPU 上的 Pascal CLI**：`RESULT: 10/10 PASS`，退出码 0。英文样例用 7.342 秒转写完成（RTF 1.023，设备 `cpu`）。证据：`source-data/demo/_1700_ZASR_FireRedASR2_CLI_result_cpu.json` 与 `_1700_ZASR_FireRedASR2_CLI_run_cpu.log`。
+- **CUDA GPU 上经 HTTP Bridge 的 WebUI**：桌面截图那次运行中内置英文样例用 2.80 秒转写（RTF 0.390）；移动端截图那次运行中文样例用 1.23 秒（RTF 0.218），均为 CUDA `float32`。截图见本 README 末尾。
+- **CUDA GPU 上的文件批量演示**：2 个 MP3 文件（英文与中文）全部成功（2/2）；12.80 秒音频用 3.17 秒推理完成（英文 RTF 0.314、中文 RTF 0.162，实际耗时 3.47 秒）。证据：`source-data/demo/batch_gpu_20261223.json`、`.md` 与 `.log`。
 
-## Python dependencies
+## CPU 与 GPU
 
-The project separates the light control process from the heavy worker environment. The control process and the worker use different Python installations by design.
+- **CPU**：安装 `requirements/model.txt` 中的包即可开箱运行。计算类型为 `float32`。在验证用 CPU 上，7.18 秒英文样例在模型加载后约需 7.25 秒（RTF 约 1.01）；新进程的首次调用还要付出约 30 到 35 秒的模型加载时间。CPU 内存需要容纳 4.73 GB 模型加 PyTorch 工作内存，建议至少 8 GB 可用内存。
+- **GPU**：安装启用 CUDA 的 PyTorch 构建（本版本使用 `torch 2.10.0+cu126`），并确认 worker 环境中 `torch.cuda.is_available()` 为 `True`。`device` 保持 `auto`，或强制 `ASR_DEVICE=cuda`。在验证用 CUDA GPU 上，worker 以 `float32` 加载模型，测试样例的 RTF 达到 0.16 到 0.41。可设 `ASR_DTYPE=float16` 尝试半精度。上游 AED 配置不支持 `bfloat16`，会明确报错拒绝。CUDA 显存需容纳模型加推理激活，建议至少 8 GB 可用显存。
+- **如何选择**：`device` 保持 `auto`。`torch.cuda.is_available()` 报告有 CUDA 设备时用 CUDA，否则用 CPU。在无 CUDA 的机器上强制 `ASR_DEVICE=cuda` 时，worker 会明确报错停止，而不是静默回退。
+- **FireRedASR2-AED 的重要输出特性**：本版本返回不带标点恢复的纯识别文本，因为未包含 FireRedPunc。验证运行中上游 AED 模型的英文输出为小写。响应保留通用 zASR 结构：`confidence` 携带上游 AED 置信度分数，`language_probability` 为 `0.0`（不产生校准过的语种识别概率），`segments` 只含覆盖整段音频时长的一个区间。WebUI 对语言置信度显示 `n/a`。
 
-1. **Control service and tools:** `asr_lf_service.py` and `src/zasr/` use only the Python standard library plus the vendored `vendor/lingofuse` Python binding. Python 3.10 or newer is recommended; this release used Python 3.14.7 for the control process. The WebUI proxy and the file-batch client also use only the standard library.
-2. **Worker environment:** `src/zasr/workers/fireredasr2.py` runs in a separate virtual environment at `<data-root>/envs/fireredasr2-asr`. Install `requirements/model.txt`: `torch`, `torchaudio`, `numpy`, `scipy`, `soundfile`, `sentencepiece`, `cn2an`, `kaldiio`, `kaldi-native-fbank`, `transformers`, and `textgrid`. This release used Python 3.12.10, torch 2.10.0+cu126, torchaudio 2.10.0+cu126, transformers 5.1.0, numpy 2.4.2, scipy 1.18.1, soundfile 0.13.1, sentencepiece 0.2.1, cn2an 0.5.23, kaldiio 2.18.1, kaldi-native-fbank 1.24.0, and textgrid 1.6.1. CPU inference works with a CPU-only PyTorch wheel; GPU inference requires a CUDA PyTorch wheel. `peft` is listed only as an optional dependency of the upstream LLM module and is not needed by the AED path.
-3. **HTTP Bridge and optional downloader helpers:** `vendor/lingofuse/bridge.py` needs Flask. Install `requirements/service.txt` into the control Python when you want the WebUI or batch demo: it contains `flask>=3.0`, `requests>=2.31`, and `modelscope>=1.20.0`. `requests` and `modelscope` are optional for the downloader because it can fall back to standard-library HTTPS.
+## Python 依赖
 
-### Install the worker on Windows
+本项目把轻量控制进程与重量级 worker 环境分开。控制进程与 worker 按设计使用不同的 Python 安装。
+
+1. **控制服务与工具**：`asr_lf_service.py` 与 `src/zasr/` 只用 Python 标准库加随仓的 `vendor/lingofuse` Python 绑定。建议 Python 3.10 或更新版本；本版本控制进程使用 Python 3.14.7。WebUI 代理与文件批量客户端也只用标准库。
+2. **Worker 环境**：`src/zasr/workers/fireredasr2.py` 运行在独立虚拟环境 `<data-root>/envs/fireredasr2-asr` 中。安装 `requirements/model.txt`：`torch`、`torchaudio`、`numpy`、`scipy`、`soundfile`、`sentencepiece`、`cn2an`、`kaldiio`、`kaldi-native-fbank`、`transformers` 与 `textgrid`。本版本使用 Python 3.12.10、torch 2.10.0+cu126、torchaudio 2.10.0+cu126、transformers 5.1.0、numpy 2.4.2、scipy 1.18.1、soundfile 0.13.1、sentencepiece 0.2.1、cn2an 0.5.23、kaldiio 2.18.1、kaldi-native-fbank 1.24.0 与 textgrid 1.6.1。CPU 推理用 CPU 版 PyTorch wheel 即可；GPU 推理需要 CUDA 版 PyTorch wheel。`peft` 只是上游 LLM 模块的可选依赖，AED 路径不需要它。
+3. **HTTP Bridge 与可选下载辅助**：`vendor/lingofuse/bridge.py` 需要 Flask。需要 WebUI 或批量演示时，把 `requirements/service.txt` 安装到控制 Python：其中含 `flask>=3.0`、`requests>=2.31` 与 `modelscope>=1.20.0`。下载器里 `requests` 与 `modelscope` 是可选的，因为它可以回退到标准库 HTTPS。
+
+### 在 Windows 上安装 worker
 
 ```powershell
 $env:ASR_LAB_ROOT = "<path-to-data-root>"
@@ -52,13 +56,13 @@ python -m venv "$env:ASR_LAB_ROOT\envs\fireredasr2-asr"
 & "$env:ASR_LAB_ROOT\envs\fireredasr2-asr\Scripts\python.exe" -m pip install -r requirements\model.txt
 ```
 
-For CUDA, install a CUDA-enabled PyTorch build into the worker environment instead of the default PyPI wheel, for example by following the selector at https://pytorch.org/get-started/locally/ and installing the matching `torch` and `torchaudio` packages before or after `requirements\model.txt`. Confirm CUDA with:
+CUDA 场景请在 worker 环境中安装启用 CUDA 的 PyTorch 构建，而不是默认 PyPI wheel，例如按 https://pytorch.org/get-started/locally/ 的选择器，在安装 `requirements\model.txt` 之前或之后安装匹配的 `torch` 与 `torchaudio`。用下面的命令确认 CUDA：
 
 ```powershell
 & "$env:ASR_LAB_ROOT\envs\fireredasr2-asr\Scripts\python.exe" -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu')"
 ```
 
-### Install the worker on Linux or macOS
+### 在 Linux 或 macOS 上安装 worker
 
 ```bash
 export ASR_LAB_ROOT="<path-to-data-root>"
@@ -67,31 +71,31 @@ python3 -m venv "$ASR_LAB_ROOT/envs/fireredasr2-asr"
 "$ASR_LAB_ROOT/envs/fireredasr2-asr/bin/python" -m pip install -r requirements/model.txt
 ```
 
-The service resolves the worker interpreter from `config/service.json` (`${ASR_LAB_ROOT}/envs/fireredasr2-asr/Scripts/python.exe`) and falls back to the Linux path `${ASR_LAB_ROOT}/envs/fireredasr2-asr/bin/python` when the Windows path does not exist. Full dependency notes and troubleshooting are in `docs/DEPENDENCIES.md`.
+服务从 `config/service.json` 解析 worker 解释器（`${ASR_LAB_ROOT}/envs/fireredasr2-asr/Scripts/python.exe`），Windows 路径不存在时回退到 Linux 路径 `${ASR_LAB_ROOT}/envs/fireredasr2-asr/bin/python`。完整依赖说明与故障排查见 `docs/DEPENDENCIES.md`。
 
-## Model download and verification
+## 模型下载与校验
 
-- **Default ModelScope repository:** https://www.modelscope.cn/models/PassByYou888/FireRedASR2-AED
-- **Alternate Hugging Face repository:** https://huggingface.co/FireRedTeam/FireRedASR2-AED
-- **Upstream project:** FireRedASR2S by the Alibaba FireRed team, https://github.com/FireRedTeam/FireRedASR2S. Model license: Apache-2.0.
-- **Runtime:** vendored `fireredasr2s` AED inference code under `vendor/fireredasr2s/` on PyTorch. Runtime license: Apache-2.0.
-- **Required runtime files:** `cmvn.ark`, `dict.txt`, `model.pth.tar`, and `train_bpe1000.model`. Total required size: 4,731,890,696 bytes.
-- **Optional documentation files in the ModelScope repository:** `configuration.json`, `README.md`, and `.gitattributes`. They are not needed to run inference.
-- **Download location:** `<data-root>/models/FireRedASR2-AED/`. Weights are never committed to Git.
+- **默认 ModelScope 仓库**：https://www.modelscope.cn/models/PassByYou888/FireRedASR2-AED
+- **备用 Hugging Face 仓库**：https://huggingface.co/FireRedTeam/FireRedASR2-AED
+- **上游项目**：阿里巴巴 FireRed 团队的 FireRedASR2S，https://github.com/FireRedTeam/FireRedASR2S 。模型许可：Apache-2.0。
+- **运行时**：随仓的 `fireredasr2s` AED 推理代码位于 `vendor/fireredasr2s/`，基于 PyTorch。运行时许可：Apache-2.0。
+- **必需的运行时文件**：`cmvn.ark`、`dict.txt`、`model.pth.tar` 与 `train_bpe1000.model`。必需总大小：4,731,890,696 字节。
+- **ModelScope 仓库中的可选文档文件**：`configuration.json`、`README.md` 与 `.gitattributes`，运行推理不需要。
+- **下载位置**：`<data-root>/models/FireRedASR2-AED/`。权重绝不提交到 Git。
 
 ```powershell
 $env:ASR_LAB_ROOT = "<path-to-data-root>"
-python scripts\download_models.py                 # ModelScope first
-python scripts\download_models.py --check         # verify local files only
+python scripts\download_models.py                 # 优先 ModelScope
+python scripts\download_models.py --check         # 仅校验本地文件
 python scripts\download_models.py --source huggingface
 python scripts\download_models.py --target "<model-dir>" --check
 ```
 
-Expected verification output: `ok: true`, all 4 required files marked `ok: true`, `total_bytes` equal to 4731890696. The downloader skips complete files, resumes through a `.part` file, and verifies presence plus minimum sizes. See `docs/MODELS.md`.
+预期校验输出：`ok: true`，4 个必需文件均为 `ok: true`，`total_bytes` 等于 4731890696。下载器跳过已完整的文件，通过 `.part` 文件续传，并校验存在性与最小大小。见 `docs/MODELS.md`。
 
-## Quick start (Windows x64)
+## 快速开始（Windows x64）
 
-### 1. Prepare the data root and model
+### 1. 准备数据根目录与模型
 
 ```powershell
 cd <repository>
@@ -99,9 +103,9 @@ $env:ASR_LAB_ROOT = (Join-Path (Get-Location) 'data')
 python scripts\download_models.py --check
 ```
 
-If the check fails, run `python scripts\download_models.py` without `--check`. The data root holds three subfolders: `envs\fireredasr2-asr` (worker interpreter), `models\FireRedASR2-AED` (weights), and `out` (service scratch output).
+若检查失败，去掉 `--check` 运行 `python scripts\download_models.py`。数据根目录下有 3 个子文件夹：`envs\fireredasr2-asr`（worker 解释器）、`models\FireRedASR2-AED`（权重）与 `out`（服务临时输出）。
 
-### 2. Install the worker and bridge dependencies
+### 2. 安装 worker 与 bridge 依赖
 
 ```powershell
 python -m venv "$env:ASR_LAB_ROOT\envs\fireredasr2-asr"
@@ -109,39 +113,39 @@ python -m venv "$env:ASR_LAB_ROOT\envs\fireredasr2-asr"
 python -m pip install -r requirements\service.txt
 ```
 
-### 3. Run the one-shot self-test
+### 3. 运行单次自检
 
 ```powershell
 $env:ASR_DEVICE = 'cpu'
 python -X utf8 asr_lf_service.py --selftest --audio samples\en.mp3 --language en
 ```
 
-For GPU:
+GPU 场景：
 
 ```powershell
 $env:ASR_DEVICE = 'cuda'
-$env:ASR_DTYPE = 'float32'   # float32 is the validated default; float16 is optional on supported GPUs
+$env:ASR_DTYPE = 'float32'   # float32 是经验证的默认值；在支持的 GPU 上可选 float16
 python -X utf8 asr_lf_service.py --selftest --audio samples\en.mp3 --language en
 ```
 
-Or use the helper:
+或使用辅助脚本：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\run_selftest.ps1 -LabRoot $env:ASR_LAB_ROOT -Audio samples\en.mp3 -Language en -Device cpu
 ```
 
-A successful run prints JSON with `"ok": true` and the transcript. The first call loads the model (roughly 30 to 35 seconds on the validation machines), so allow up to 300 seconds on slower machines.
+成功运行会打印含 `"ok": true` 与转写文本的 JSON。首次调用需要加载模型（验证机器上约 30 到 35 秒），较慢的机器请预留最多 300 秒。
 
-### 4. Start the resident service
+### 4. 启动常驻服务
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start_service.ps1 -LabRoot $env:ASR_LAB_ROOT
 powershell -ExecutionPolicy Bypass -File scripts\start_service.ps1 -Stop
 ```
 
-If the LingoFuse native DLLs are not in `deploy\`, run `scripts\fetch_runtime.ps1 -Source "<lingofuse>\Binary"` first. Native DLLs and executables are not stored in Git.
+若 LingoFuse 原生 DLL 不在 `deploy\` 中，请先运行 `scripts\fetch_runtime.ps1 -Source "<lingofuse>\Binary"`。原生 DLL 与可执行文件不存入 Git。
 
-### 5. Build and run the Pascal CLI demo
+### 5. 构建并运行 Pascal CLI 演示
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build_pascal_demo.ps1 `
@@ -151,119 +155,119 @@ powershell -ExecutionPolicy Bypass -File scripts\build_pascal_demo.ps1 `
 .\demos\pascal\Binary\_1700_ZASR_FireRedASR2_CLI.exe --auto
 ```
 
-The build copies the four LingoFuse runtime DLLs from `deploy\` beside the executable. `--auto` starts the service, runs ten checks, and stops the service. Add `--keep-service` to leave a resident service running. Use `--transcribe --audio=<path> --language=<code>` for a single custom transcription. Run `--help` or see `docs/DEMOS.md` for all options.
+构建脚本会把 `deploy\` 中的 4 个 LingoFuse 运行时 DLL 复制到可执行文件旁。`--auto` 会启动服务、执行 10 项检查并停止服务。加 `--keep-service` 可保留常驻服务。用 `--transcribe --audio=<path> --language=<code>` 做单条自定义转写。全部选项请运行 `--help` 或看 `docs/DEMOS.md`。
 
-### 6. Run the WebUI and mobile web demo
+### 6. 运行 WebUI 与移动端网页演示
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File demos\web\_1701_ZASR_FireRedASR2_WebUI\start_web_demo.ps1
-# local: http://127.0.0.1:8092/     phone on the same LAN: http://<host-ip>:8092/
+# 本机：http://127.0.0.1:8092/     同一局域网的手机：http://<host-ip>:8092/
 powershell -ExecutionPolicy Bypass -File demos\web\_1701_ZASR_FireRedASR2_WebUI\start_web_demo.ps1 -Stop
 ```
 
-The script starts three components: `asr_lf_service.py` on `ipc:asr`, the LingoFuse HTTP Bridge on `127.0.0.1:8082`, and the WebUI proxy on port 8092. Opening `/?demo=en` runs the built-in English sample automatically; `/?demo=zh` runs the Chinese sample.
+脚本会启动 3 个组件：`ipc:asr` 上的 `asr_lf_service.py`、`127.0.0.1:8082` 上的 LingoFuse HTTP Bridge、以及 8092 端口的 WebUI 代理。打开 `/?demo=en` 会自动运行内置英文样例；`/?demo=zh` 运行中文样例。
 
-### 7. Run the audio-file batch demo
+### 7. 运行音频文件批量演示
 
 ```powershell
 python -X utf8 demos\file_batch\_1702_ZASR_FireRedASR2_FileReader\transcribe_files.py --input samples --out-dir out_batch --language auto
 ```
 
-The batch demo needs the HTTP Bridge at `127.0.0.1:8082` (started by the WebUI script) or a custom `--bridge` URL. It accepts one audio file or a folder and writes a JSON report and a Markdown report.
+批量演示需要 `127.0.0.1:8082` 上的 HTTP Bridge（由 WebUI 脚本启动）或自定义的 `--bridge` 地址。它接受单个音频文件或文件夹，写出 JSON 报告与 Markdown 报告。
 
-## Quick start (Linux / macOS)
+## 快速开始（Linux / macOS）
 
-The Python service, worker, downloader, WebUI proxy, and batch client are portable. Shell helpers are included:
+Python 服务、worker、下载器、WebUI 代理与批量客户端均可移植。已包含 shell 辅助脚本：
 
 ```bash
 export ASR_LAB_ROOT="$HOME/asr-lab"
 python3 scripts/download_models.py
-# Create the worker environment at $ASR_LAB_ROOT/envs/fireredasr2-asr first.
-# Copy liblingofuse.so and its dependent libraries into deploy/ first.
+# 请先在 $ASR_LAB_ROOT/envs/fireredasr2-asr 创建 worker 环境。
+# 请先把 liblingofuse.so 及其依赖库复制到 deploy/。
 bash scripts/run_selftest.sh --audio samples/en.mp3 --language auto
 bash scripts/start_service.sh
 bash demos/web/_1701_ZASR_FireRedASR2_WebUI/start_web_demo.sh
 bash demos/web/_1701_ZASR_FireRedASR2_WebUI/start_web_demo.sh --stop
 ```
 
-Linux and macOS runtime behavior was not verified in this release. See `PLATFORM_COMPATIBILITY.md` for the exact tested scope.
+本版本未验证 Linux 与 macOS 的运行时行为。确切测试范围见 `PLATFORM_COMPATIBILITY.md`。
 
-## Architecture
+## 架构
 
 ```mermaid
 flowchart LR
-  P["Pascal CLI 1700"] -->|"LingoFuse ipc:asr (App ASR)"| S["asr_lf_service.py (Python control process)"]
-  W["WebUI 1701 (desktop / mobile browser)"] --> H["serve_web_demo.py :8092"]
-  F["File Batch 1702 (transcribe_files.py)"] -->|"POST /ASR/asr.transcribe"| B["LingoFuse HTTP Bridge :8082"]
+  P["Pascal CLI 1700"] -->|"LingoFuse ipc:asr (App ASR)"| S["asr_lf_service.py (Python 控制进程)"]
+  W["WebUI 1701 (桌面 / 手机浏览器)"] --> H["serve_web_demo.py :8092"]
+  F["文件批量 1702 (transcribe_files.py)"] -->|"POST /ASR/asr.transcribe"| B["LingoFuse HTTP Bridge :8082"]
   H -->|"POST /ASR/asr.transcribe"| B
   B --> S
-  S --> C["worker fireredasr2.py (envs/fireredasr2-asr + vendored fireredasr2s + PyTorch, CPU or CUDA float32)"]
-  C --> D["models/FireRedASR2-AED (4 runtime files, 4.73 GB)"]
-  C --> O["UTF-8 JSON transcript, script hint, single-span timing, device, RTF"]
+  S --> C["worker fireredasr2.py (envs/fireredasr2-asr + 随仓 fireredasr2s + PyTorch，CPU 或 CUDA float32)"]
+  C --> D["models/FireRedASR2-AED (4 个运行时文件，4.73 GB)"]
+  C --> O["UTF-8 JSON 转写结果、文字体系提示、单区间耗时、设备、RTF"]
 ```
 
-## Repository layout
+## 仓库结构
 
-- `asr_lf_service.py`: service entry point (`--info`, `--models`, `--selftest --audio`, resident service).
-- `src/zasr/`: service config, protocol, worker manager, LingoFuse transport, and the single worker `workers/fireredasr2.py`.
-- `config/service.json`: service config for `fireredasr2-aed`; `device` is `auto`, `dtype` is `auto` (`float32`), `beam_size` is 3, `nbest` is 1, and the language list contains `auto`, `zh`, and `en`.
-- `scripts/download_models.py`: model downloader and verifier.
-- `requirements/model.txt`: worker dependencies. `requirements/service.txt`: HTTP Bridge and optional downloader helpers.
-- `vendor/lingofuse/`: vendored LingoFuse Python binding and HTTP Bridge (MIT).
-- `vendor/fireredasr2s/`: vendored upstream FireRedASR2S Python package (Apache-2.0).
-- `clients/pascal/`: Pascal client units (`ASR.Types.pas`, `ASR.Json.pas`, `ASR.Protocol.pas`, `ASR.Client.pas`, `ASR.Service.Manager.pas`, `ASR.ShellRunner.pas`, plus LingoFuse bindings). `ASR.ShellRunner.pas` is a local FPC-compatible copy of the LingoFuse shell runner with a UTF-8 to UTF-16 command-line fix.
-- `demos/pascal/_1700_ZASR_FireRedASR2_CLI/`: Pascal CLI demo source; build output goes to `demos/pascal/Binary/` and is ignored by Git.
-- `demos/web/_1701_ZASR_FireRedASR2_WebUI/`: responsive WebUI and mobile web demo (`index.html`, `serve_web_demo.py`, Windows and Unix launch scripts).
-- `demos/file_batch/_1702_ZASR_FireRedASR2_FileReader/`: audio-file batch transcription demo (`transcribe_files.py`).
-- `demos/screenshots/`: real-run JPG screenshots embedded at the end of this README.
-- `samples/`: built-in English (`en.mp3`) and Chinese (`zh.mp3`) audio samples.
-- `source-data/demo/`: sanitized real-run evidence for CPU/GPU checks, batch reports, and model verification.
-- `scripts/`: model download, runtime fetch, service start, self-test, Pascal build, and Unix shell helpers.
-- `docs/`: dependency, model, demo, build/run, and API documentation.
-- `LICENSES/`, `THIRD_PARTY_NOTICES.md`, `LICENSE`: licenses and third-party notices.
+- `asr_lf_service.py`：服务入口（`--info`、`--models`、`--selftest --audio`、常驻服务）。
+- `src/zasr/`：服务配置、协议、worker 管理、LingoFuse 传输，以及唯一的 worker `workers/fireredasr2.py`。
+- `config/service.json`：`fireredasr2-aed` 的服务配置；`device` 为 `auto`，`dtype` 为 `auto`（`float32`），`beam_size` 为 3，`nbest` 为 1，语言列表含 `auto`、`zh` 与 `en`。
+- `scripts/download_models.py`：模型下载器与校验器。
+- `requirements/model.txt`：worker 依赖。`requirements/service.txt`：HTTP Bridge 与可选下载辅助。
+- `vendor/lingofuse/`：随仓的 LingoFuse Python 绑定与 HTTP Bridge（MIT）。
+- `vendor/fireredasr2s/`：随仓的上游 FireRedASR2S Python 包（Apache-2.0）。
+- `clients/pascal/`：Pascal 客户端单元（`ASR.Types.pas`、`ASR.Json.pas`、`ASR.Protocol.pas`、`ASR.Client.pas`、`ASR.Service.Manager.pas`、`ASR.ShellRunner.pas` 及 LingoFuse 绑定）。`ASR.ShellRunner.pas` 是 LingoFuse shell runner 的本地 FPC 兼容副本，带 UTF-8 到 UTF-16 命令行修正。
+- `demos/pascal/_1700_ZASR_FireRedASR2_CLI/`：Pascal CLI 演示源码；构建产物输出到 `demos/pascal/Binary/` 并被 Git 忽略。
+- `demos/web/_1701_ZASR_FireRedASR2_WebUI/`：自适应 WebUI 与移动端网页演示（`index.html`、`serve_web_demo.py`、Windows 与 Unix 启动脚本）。
+- `demos/file_batch/_1702_ZASR_FireRedASR2_FileReader/`：音频文件批量转写演示（`transcribe_files.py`）。
+- `demos/screenshots/`：真实运行的 JPG 截图，嵌在本 README 末尾。
+- `samples/`：内置英文（`en.mp3`）与中文（`zh.mp3`）音频样例。
+- `source-data/demo/`：脱敏的真实运行证据（CPU/GPU 检查、批量报告、模型校验）。
+- `scripts/`：模型下载、运行时获取、服务启动、自检、Pascal 构建与 Unix shell 辅助脚本。
+- `docs/`：依赖、模型、演示、构建/运行与 API 文档。
+- `LICENSES/`、`THIRD_PARTY_NOTICES.md`、`LICENSE`：许可与第三方声明。
 
-## Service behavior and limits
+## 服务行为与限制
 
-- **LingoFuse API:** `asr.info`, `asr.health`, `asr.list_models`, `asr.list_languages`, `asr.transcribe`, `asr.ping`, `asr.bye`, and `asr.shutdown`. Full request and response fields are in `docs/API.md`.
-- **Accepted audio:** WAV, MP3, FLAC, OGG, and other formats supported by `libsndfile` are decoded locally by `soundfile`; `torchaudio` is an optional fallback and `scipy` resamples to 16 kHz mono. AAC, M4A, WMA, and WebM are accepted by the control service's extension check but are not guaranteed to decode unless a suitable backend is installed. WAV at 16 kHz mono is the safest input.
-- **Audio size:** the service accepts files up to 256 MB; the WebUI upload proxy accepts up to 128 MB.
-- **Long audio:** FireRedASR2-AED loads a long clip and decodes it internally; the service returns one transcript and a single segment span covering the file duration. For interactive demos, keep clips short (tens of seconds) so the browser waits only a few seconds.
-- **Language:** pass `language: "auto"` or one of the accepted compatibility labels `zh` and `en`. The AED model has no runtime language prompt, so the label does not steer decoding; `requested_language` echoes it, and `language` is a script hint computed from the recognized text (`zh`, `en`, `zh,en`, or the requested code when the text has no letters).
-- **Text style:** output is plain recognition text without punctuation restoration (`FireRedPunc` is not included). English output is lower-case in the validated runs. Chinese text is returned as recognized, without an extra script conversion step.
-- **ITN flag:** `use_itn` is accepted for API compatibility with other zASR backends and echoed in the response; it does not change decoding.
-- **Emotion and event fields:** returned as empty strings because FireRedASR2-AED does not produce emotion or audio-event tags. `confidence` is the upstream AED confidence score; `language_probability` is `0.0`; the WebUI shows `n/a` for language confidence.
-- **Network:** transcription is fully offline after weights are installed. The downloader and WebUI server use localhost only unless the user opens the WebUI to the LAN for a phone demo.
+- **LingoFuse API**：`asr.info`、`asr.health`、`asr.list_models`、`asr.list_languages`、`asr.transcribe`、`asr.ping`、`asr.bye` 与 `asr.shutdown`。完整请求与响应字段见 `docs/API.md`。
+- **接受的音频**：WAV、MP3、FLAC、OGG 以及 `libsndfile` 支持的其他格式由 `soundfile` 在本地解码；`torchaudio` 是可选回退，`scipy` 负责重采样到 16 kHz 单声道。AAC、M4A、WMA 与 WebM 能通过控制服务的扩展名检查，但未安装合适后端时不保证能解码。16 kHz 单声道 WAV 是最稳妥的输入。
+- **音频大小**：服务接受最大 256 MB 的文件；WebUI 上传代理最大 128 MB。
+- **长音频**：FireRedASR2-AED 加载长片段并在内部解码；服务返回一条转写文本和一个覆盖文件时长的区间。交互式演示建议保持片段较短（几十秒），让浏览器只等待几秒。
+- **语言**：传入 `language: "auto"` 或兼容标签 `zh`、`en`。AED 模型没有运行时语言提示，因此该标签不引导解码；`requested_language` 原样回显，`language` 是根据识别文本计算的文字体系提示（`zh`、`en`、`zh,en`，或文本不含字母时返回所请求的代码）。
+- **文本风格**：输出是不带标点恢复的纯识别文本（未包含 `FireRedPunc`）。验证运行中英文输出为小写。中文文本按识别结果返回，不做额外的文字体系转换。
+- **ITN 标志**：`use_itn` 为与其他 zASR 后端 API 兼容而接受，并在响应中回显；它不改变解码。
+- **情感与事件字段**：返回空字符串，因为 FireRedASR2-AED 不产生情感或音频事件标签。`confidence` 为上游 AED 置信度分数；`language_probability` 为 `0.0`；WebUI 对语言置信度显示 `n/a`。
+- **网络**：权重装好后转写完全离线。除非用户为了手机演示把 WebUI 开放到局域网，下载器与 WebUI 服务器只用本机回环地址。
 
-## Documentation
+## 文档
 
-- `docs/DEPENDENCIES.md`: Python versions, package lists, CPU and CUDA setup, and troubleshooting.
-- `docs/MODELS.md`: model repository, files, sizes, download, verification, and license.
-- `docs/DEMOS.md`: startup and verification for demos 1700, 1701, and 1702.
-- `docs/BUILD_AND_RUN.md`: building from scratch, starting the service, and compiling the Pascal demo.
-- `docs/API.md`: LingoFuse API, error codes, and HTTP Bridge/WebUI routes.
-- `PLATFORM_COMPATIBILITY.md`: verified platform and compiler scope.
-- `demos/pascal/LEDGER.md`: demo numbering and ownership ledger.
+- `docs/DEPENDENCIES.md`：Python 版本、包列表、CPU 与 CUDA 配置以及故障排查。
+- `docs/MODELS.md`：模型仓库、文件、大小、下载、校验与许可。
+- `docs/DEMOS.md`：演示 1700、1701、1702 的启动与验证。
+- `docs/BUILD_AND_RUN.md`：从零构建、启动服务与编译 Pascal 演示。
+- `docs/API.md`：LingoFuse API、错误码与 HTTP Bridge / WebUI 路由。
+- `PLATFORM_COMPATIBILITY.md`：已验证的平台与编译器范围。
+- `demos/pascal/LEDGER.md`：演示编号与归属台账。
 
-## License
+## 许可
 
-- Original code and documentation in this repository: Apache-2.0, see `LICENSE`.
-- Third-party source, model weights, and dependency licenses: see `THIRD_PARTY_NOTICES.md` and `LICENSES/`.
-- Model weights: Apache-2.0; vendored fireredasr2s inference code: Apache-2.0; PyTorch: BSD-3-Clause; Transformers: Apache-2.0; LingoFuse: MIT; Flask: BSD-3-Clause.
+- 本仓库原创代码与文档：Apache-2.0，见 `LICENSE`。
+- 第三方源码、模型权重与依赖许可：见 `THIRD_PARTY_NOTICES.md` 与 `LICENSES/`。
+- 模型权重：Apache-2.0；随仓 fireredasr2s 推理代码：Apache-2.0；PyTorch：BSD-3-Clause；Transformers：Apache-2.0；LingoFuse：MIT；Flask：BSD-3-Clause。
 
-## Demo screenshots
+## 演示截图
 
-### 1700 · Pascal CLI (`10/10 PASS`, CUDA)
+### 1700 · Pascal CLI 自检（`10/10 PASS`, CUDA)
 
-![Pascal CLI 10/10 PASS](demos/screenshots/1700_pascal_cli.jpg)
+![Pascal CLI 10/10 全部通过](demos/screenshots/1700_pascal_cli.jpg)
 
-### 1701 · WebUI desktop (LingoFuse HTTP Bridge -> ipc:asr, CUDA)
+### 1701 · WebUI 桌面端 （LingoFuse HTTP Bridge 转发至 ipc:asr，CUDA）
 
-![WebUI desktop](demos/screenshots/1701_webui_desktop.jpg)
+![WebUI 桌面端](demos/screenshots/1701_webui_desktop.jpg)
 
-### 1701 · WebUI narrow / mobile layout
+### 1701 · WebUI 窄屏 / 移动端布局
 
-![WebUI mobile](demos/screenshots/1701_webui_mobile.jpg)
+![WebUI 移动端](demos/screenshots/1701_webui_mobile.jpg)
 
-### 1702 · Audio-file batch transcription demo (2/2 English and Chinese files, CUDA)
+### 1702 · 音频文件批量转写演示（2/2 个英文与中文文件，CUDA）
 
-![File batch demo](demos/screenshots/1702_file_batch.jpg)
+![文件批量演示](demos/screenshots/1702_file_batch.jpg)
