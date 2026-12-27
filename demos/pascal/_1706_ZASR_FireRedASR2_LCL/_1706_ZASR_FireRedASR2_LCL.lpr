@@ -32,6 +32,7 @@ uses
   {$ENDIF}
   SysUtils, Classes, Interfaces, Forms,
   _1706_ZASR_FireRedASR2_LCLForm;
+{$R *.res}
 
 var
   Path, Msg: string;
